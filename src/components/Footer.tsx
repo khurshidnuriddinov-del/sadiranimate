@@ -1,6 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { useI18n } from "../lib/i18n";
 
 export function Footer() {
+  const { t } = useI18n();
+
+  const links = [
+    { label: t.home, to: "/" },
+    { label: t.services, to: "/menu" },
+    { label: t.models, to: "/models" },
+    { label: t.contact, to: "/contact" },
+  ];
+
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-6 py-12">
@@ -17,12 +27,7 @@ export function Footer() {
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-6">
-            {[
-              { label: "Home", to: "/" },
-              { label: "Services", to: "/menu" },
-              { label: "Models", to: "/models" },
-              { label: "Contact", to: "/contact" },
-            ].map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
@@ -35,9 +40,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 border-t border-border pt-6 text-center">
-          <p className="text-xs text-muted-foreground">
-            © 2026 Sadir Animation. All rights reserved.
-          </p>
+          <p className="text-xs text-muted-foreground">{t.allRights}</p>
         </div>
       </div>
     </footer>
