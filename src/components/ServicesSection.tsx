@@ -20,7 +20,9 @@ export function ServicesSection() {
           className="mb-14 text-center"
         >
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">What We Do</p>
-          <h2 className="font-heading text-3xl font-bold text-foreground md:text-4xl">Our Services</h2>
+          <h2 className="font-heading text-3xl font-bold text-foreground md:text-4xl">
+            Our <span className="text-gradient">Services</span>
+          </h2>
         </motion.div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

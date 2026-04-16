@@ -11,7 +11,7 @@ export function AboutSection() {
         >
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">About Us</p>
           <h2 className="font-heading text-3xl font-bold text-foreground md:text-4xl">
-            Crafting Digital Masterpieces
+            Crafting Digital <span className="text-gradient">Masterpieces</span>
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Sadir Animation is a professional creative studio specializing in high-fidelity 3D furniture modeling,
