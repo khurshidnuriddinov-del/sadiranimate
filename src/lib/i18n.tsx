@@ -464,9 +464,8 @@ const translations: Record<Lang, Translations> = {
     comingSoon: "Скоро — 20 Бесплатных Пробных Сессий",
     allRights: "© 2026 Sadir Animation. Все права защищены.",
   },
-} as const;
+};
 
-export type Translations = typeof translations.en;
 
 const I18nContext = createContext<{
   lang: Lang;
