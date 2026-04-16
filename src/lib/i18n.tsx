@@ -2,6 +2,103 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "uz" | "ru";
 
+interface HeroSlide {
+  badge: string;
+  title1: string;
+  title2: string;
+  desc: string;
+}
+
+export interface Translations {
+  home: string;
+  services: string;
+  models: string;
+  contact: string;
+  getQuote: string;
+  servicesDropdown: { modeling: string; animation: string; video: string };
+  heroSlides: HeroSlide[];
+  heroCats: string[];
+  exploreServices: string;
+  viewPortfolio: string;
+  aboutLabel: string;
+  aboutTitle: string;
+  aboutTitleAccent: string;
+  aboutDesc: string;
+  yearsExp: string;
+  projectsDel: string;
+  happyClients: string;
+  whatWeDo: string;
+  ourServices: string;
+  ourServicesAccent: string;
+  svc3d: string;
+  svc3dDesc: string;
+  svcAnim: string;
+  svcAnimDesc: string;
+  svcGame: string;
+  svcGameDesc: string;
+  svcVideo: string;
+  svcVideoDesc: string;
+  portfolio: string;
+  featuredModels: string;
+  featuredModelsAccent: string;
+  ourFurniture: string;
+  ourFurnitureAccent: string;
+  modelsDesc: string;
+  all: string;
+  chairs: string;
+  tables: string;
+  shelves: string;
+  sofas: string;
+  desks: string;
+  bedroom: string;
+  meetThe: string;
+  founder: string;
+  founderSubtitle: string;
+  founderName: string;
+  founderRole: string;
+  founderDesc: string;
+  email: string;
+  studioLocation: string;
+  studioLocationDesc: string;
+  workingHours: string;
+  workingHoursDesc: string;
+  responseTime: string;
+  responseTimeDesc: string;
+  servicesLabel: string;
+  ourMenu: string;
+  menuDesc: string;
+  order3d: string;
+  orderAnim: string;
+  videoProd: string;
+  chairModeling: string;
+  tableModeling: string;
+  shelfModeling: string;
+  customFurniture: string;
+  cartoonAnim: string;
+  productAnim: string;
+  explainerAnim: string;
+  gameAnim: string;
+  videoEditing: string;
+  motionGraphics: string;
+  promoVideos: string;
+  requestQuote: string;
+  requestQuoteDesc: string;
+  yourName: string;
+  emailAddress: string;
+  describeProject: string;
+  sendRequest: string;
+  thankYou: string;
+  creativeTools: string;
+  workplace: string;
+  workplaceDesc: string;
+  modeling3d: string;
+  modeling3dDesc: string;
+  animWorkplace: string;
+  animWorkplaceDesc: string;
+  comingSoon: string;
+  allRights: string;
+}
+
 const translations: Record<Lang, Translations> = {
   en: {
     // Nav
