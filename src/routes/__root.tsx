@@ -1,7 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
-import { I18nProvider } from "../lib/i18n";
 
 import appCss from "../styles.css?url";
 
@@ -34,10 +33,14 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sadir Animation — 3D Models • Animation • Video Production" },
       { name: "description", content: "Professional creative studio specializing in 3D furniture modeling, animation production, game assets, and cinematic video editing." },
-      { property: "og:title", content: "Sadir Animation" },
-      { property: "og:description", content: "3D Models • Animation • Video Production" },
+      { property: "og:title", content: "Sadir Animation — 3D Models • Animation • Video Production" },
+      { property: "og:description", content: "Professional creative studio specializing in 3D furniture modeling, animation production, game assets, and cinematic video editing." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Sadir Animation — 3D Models • Animation • Video Production" },
+      { name: "twitter:description", content: "Professional creative studio specializing in 3D furniture modeling, animation production, game assets, and cinematic video editing." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/eda19837-d4de-4ee6-a6e3-a4c9018fb06c" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/eda19837-d4de-4ee6-a6e3-a4c9018fb06c" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -64,12 +67,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <I18nProvider>
+    <>
       <Navbar />
       <main>
         <Outlet />
       </main>
       <Footer />
-    </I18nProvider>
+    </>
   );
 }
