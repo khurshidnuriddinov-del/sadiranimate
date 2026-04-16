@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Phone, Send } from "lucide-react";
+import founderPhoto from "../assets/sadriddin-akramov.png";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
