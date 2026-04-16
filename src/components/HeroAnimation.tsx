@@ -128,7 +128,7 @@ export function HeroAnimation() {
       {/* Bottom category tabs */}
       <div className="absolute bottom-8 left-0 right-0 z-10">
         <div className="mx-auto flex max-w-3xl items-center justify-center gap-6 md:gap-8">
-          {t.heroCats.map((cat, i) => (
+          {t.heroCats.map((cat: string, i: number) => (
             <button
               key={i}
               onClick={() => setActive(i)}
