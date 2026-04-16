@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 
@@ -85,5 +86,3 @@ function ModelsPage() {
     </div>
   );
 }
-
-import { useState } from "react";
