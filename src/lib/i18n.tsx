@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "uz" | "ru";
 
-const translations = {
+const translations: Record<Lang, Translations> = {
   en: {
     // Nav
     home: "Home",
