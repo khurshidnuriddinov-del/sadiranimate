@@ -1,19 +1,22 @@
 import { motion } from "framer-motion";
+import { useI18n } from "../lib/i18n";
 import modelDiningSet from "../assets/model-dining-set.jpg";
 import modelRoundTable from "../assets/model-round-table.jpg";
 import modelShelves from "../assets/model-shelves.jpg";
 import modelDesk from "../assets/model-desk.jpg";
 import modelSofa from "../assets/model-sofa.jpg";
 
-const models = [
-  { name: "Nordic Dining Set", category: "Chairs", image: modelDiningSet },
-  { name: "Oslo Round Table", category: "Tables", image: modelRoundTable },
-  { name: "Floating Shelves", category: "Shelves", image: modelShelves },
-  { name: "Executive Desk", category: "Desks", image: modelDesk },
-  { name: "Luxury Sofa", category: "Sofas", image: modelSofa },
-];
-
 export function FeaturedModels() {
+  const { t } = useI18n();
+
+  const models = [
+    { name: "Nordic Dining Set", category: t.chairs, image: modelDiningSet },
+    { name: "Oslo Round Table", category: t.tables, image: modelRoundTable },
+    { name: "Floating Shelves", category: t.shelves, image: modelShelves },
+    { name: "Executive Desk", category: t.desks, image: modelDesk },
+    { name: "Luxury Sofa", category: t.sofas, image: modelSofa },
+  ];
+
   return (
     <section className="section-padding">
       <div className="mx-auto max-w-6xl">
@@ -23,9 +26,9 @@ export function FeaturedModels() {
           viewport={{ once: true }}
           className="mb-14 text-center"
         >
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">Portfolio</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">{t.portfolio}</p>
           <h2 className="font-heading text-3xl font-bold text-foreground md:text-4xl">
-            Featured <span className="text-gradient-green">Models</span>
+            {t.featuredModels} <span className="text-gradient-green">{t.featuredModelsAccent}</span>
           </h2>
         </motion.div>
 
