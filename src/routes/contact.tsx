@@ -37,8 +37,8 @@ function ContactPage() {
               transition={{ delay: 0.2 }}
               className="rounded-2xl border border-border bg-card p-8"
             >
-              <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 text-4xl">
-                👨‍💼
+              <div className="mb-6 h-24 w-24 overflow-hidden rounded-2xl">
+                <img src={founderPhoto} alt="Sadriddin Akramov" className="h-full w-full object-cover" />
               </div>
               <h3 className="font-heading text-xl font-semibold text-foreground">Sadriddin Akramov</h3>
               <p className="mt-1 text-sm font-medium text-primary">Founder of Sadir Animation</p>
