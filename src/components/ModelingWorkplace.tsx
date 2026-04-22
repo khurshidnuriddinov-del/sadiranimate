@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useI18n } from "../lib/i18n";
 
-type {t.modelingUi.transform}Mode = "translate" | "rotate" | "scale";
+type TransformMode = "translate" | "rotate" | "scale";
 
 interface SceneObject {
   id: string;
@@ -24,7 +24,7 @@ export function ModelingWorkplace() {
 
   const [objects, setObjects] = useState<SceneObject[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [transformMode, set{t.modelingUi.transform}Mode] = useState<{t.modelingUi.transform}Mode>("translate");
+  const [transformMode, setTransformMode] = useState<TransformMode>("translate");
   const [materialColor, setMaterialColor] = useState("#c8956c");
   const [gridVisible, setGridVisible] = useState(true);
   const outlineRef = useRef<THREE.LineSegments | null>(null);
