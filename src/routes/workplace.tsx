@@ -67,7 +67,7 @@ function WorkplacePage() {
               <h3 className="font-heading text-xl font-semibold text-foreground">{t.modeling3d}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.modeling3dDesc}</p>
               <ul className="mt-5 space-y-2">
-                {["3D viewport", "Object creation", "Transform tools", "Material colors", "Export OBJ/GLTF"].map((f) => (
+                {t.workplaceModelingFeatures.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {f}
                   </li>
@@ -94,7 +94,7 @@ function WorkplacePage() {
               <h3 className="font-heading text-xl font-semibold text-foreground">{t.animWorkplace}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.animWorkplaceDesc}</p>
               <ul className="mt-5 space-y-2">
-                {["Timeline editor", "Keyframe animation", "Object animation", "Camera movement", "Preview playback"].map((f) => (
+                {t.workplaceAnimationFeatures.map((f) => (
                   <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {f}
                   </li>
