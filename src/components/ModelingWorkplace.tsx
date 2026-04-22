@@ -1,8 +1,9 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { useI18n } from "../lib/i18n";
 
-type TransformMode = "translate" | "rotate" | "scale";
+type {t.modelingUi.transform}Mode = "translate" | "rotate" | "scale";
 
 interface SceneObject {
   id: string;
@@ -12,6 +13,7 @@ interface SceneObject {
 }
 
 export function ModelingWorkplace() {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -22,7 +24,7 @@ export function ModelingWorkplace() {
 
   const [objects, setObjects] = useState<SceneObject[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [transformMode, setTransformMode] = useState<TransformMode>("translate");
+  const [transformMode, set{t.modelingUi.transform}Mode] = useState<{t.modelingUi.transform}Mode>("translate");
   const [materialColor, setMaterialColor] = useState("#c8956c");
   const [gridVisible, setGridVisible] = useState(true);
   const outlineRef = useRef<THREE.LineSegments | null>(null);
@@ -249,7 +251,7 @@ export function ModelingWorkplace() {
     [materialColor, objects.length]
   );
 
-  // Delete selected
+  // {t.modelingUi.delete} selected
   const deleteSelected = useCallback(() => {
     if (!selectedId || !sceneRef.current) return;
     const obj = objects.find((o) => o.id === selectedId);
@@ -263,7 +265,7 @@ export function ModelingWorkplace() {
     setSelectedId(null);
   }, [selectedId, objects]);
 
-  // Duplicate selected
+  // {t.modelingUi.duplicate} selected
   const duplicateSelected = useCallback(() => {
     if (!selectedId || !sceneRef.current) return;
     const obj = objects.find((o) => o.id === selectedId);
@@ -286,7 +288,7 @@ export function ModelingWorkplace() {
     setSelectedId(id);
   }, [selectedId, objects]);
 
-  // Transform selected
+  // {t.modelingUi.transform} selected
   const transformSelected = useCallback(
     (axis: "x" | "y" | "z", delta: number) => {
       if (!selectedId) return;
@@ -323,10 +325,10 @@ export function ModelingWorkplace() {
     [selectedId, objects]
   );
 
-  // Export as OBJ
+  // {t.modelingUi.export} as OBJ
   const exportOBJ = useCallback(async () => {
-    const { OBJExporter } = await import("three/examples/jsm/exporters/OBJExporter.js");
-    const exporter = new OBJExporter();
+    const { OBJ{t.modelingUi.export}er } = await import("three/examples/jsm/exporters/OBJ{t.modelingUi.export}er.js");
+    const exporter = new OBJ{t.modelingUi.export}er();
     const exportScene = new THREE.Scene();
     objects.forEach((o) => exportScene.add(o.mesh.clone()));
     const result = exporter.parse(exportScene);
@@ -339,10 +341,10 @@ export function ModelingWorkplace() {
     URL.revokeObjectURL(url);
   }, [objects]);
 
-  // Export as GLTF
+  // {t.modelingUi.export} as GLTF
   const exportGLTF = useCallback(async () => {
-    const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
-    const exporter = new GLTFExporter();
+    const { GLTF{t.modelingUi.export}er } = await import("three/examples/jsm/exporters/GLTF{t.modelingUi.export}er.js");
+    const exporter = new GLTF{t.modelingUi.export}er();
     const exportScene = new THREE.Scene();
     objects.forEach((o) => {
       const clone = o.mesh.clone();
@@ -375,12 +377,12 @@ export function ModelingWorkplace() {
   ];
 
   const shapeTools = [
-    { type: "cube", label: "Cube", icon: "▣" },
-    { type: "cylinder", label: "Cylinder", icon: "⬡" },
-    { type: "sphere", label: "Sphere", icon: "◉" },
-    { type: "plane", label: "Plane", icon: "▬" },
-    { type: "cone", label: "Cone", icon: "△" },
-    { type: "torus", label: "Torus", icon: "◎" },
+    { type: "cube", label: t.modelingUi.shapes.cube, icon: "▣" },
+    { type: "cylinder", label: t.modelingUi.shapes.cylinder, icon: "⬡" },
+    { type: "sphere", label: t.modelingUi.shapes.sphere, icon: "◉" },
+    { type: "plane", label: t.modelingUi.shapes.plane, icon: "▬" },
+    { type: "cone", label: t.modelingUi.shapes.cone, icon: "△" },
+    { type: "torus", label: t.modelingUi.shapes.torus, icon: "◎" },
   ];
 
   return (
@@ -389,7 +391,7 @@ export function ModelingWorkplace() {
       <div className="flex w-full flex-shrink-0 flex-col gap-4 overflow-y-auto border-b border-border bg-card p-4 lg:w-64 lg:border-b-0 lg:border-r">
         {/* Shape creation */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Create Object</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.createObject}</h3>
           <div className="grid grid-cols-3 gap-1.5">
             {shapeTools.map((s) => (
               <button
@@ -404,21 +406,21 @@ export function ModelingWorkplace() {
           </div>
         </div>
 
-        {/* Transform mode */}
+        {/* {t.modelingUi.transform} mode */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Transform</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.transform}</h3>
           <div className="flex gap-1">
             {(["translate", "rotate", "scale"] as const).map((mode) => (
               <button
                 key={mode}
-                onClick={() => setTransformMode(mode)}
+                onClick={() => set{t.modelingUi.transform}Mode(mode)}
                 className={`flex-1 rounded-lg px-2 py-2 text-xs font-semibold capitalize transition-colors ${
                   transformMode === mode
                     ? "bg-primary text-primary-foreground"
                     : "bg-background border border-border text-foreground hover:bg-accent"
                 }`}
               >
-                {mode === "translate" ? "Move" : mode === "rotate" ? "Rotate" : "Scale"}
+                {mode === "translate" ? t.modelingUi.move : mode === "rotate" ? t.modelingUi.rotate : t.modelingUi.scale}
               </button>
             ))}
           </div>
@@ -459,7 +461,7 @@ export function ModelingWorkplace() {
 
         {/* Material color */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Material Color</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.materialColor}</h3>
           <div className="grid grid-cols-6 gap-1.5">
             {colorPresets.map((c) => (
               <button
@@ -483,22 +485,22 @@ export function ModelingWorkplace() {
           </div>
         </div>
 
-        {/* Actions */}
+        {/* {t.modelingUi.actions} */}
         {selectedObj && (
           <div>
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Actions</h3>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.actions}</h3>
             <div className="flex gap-1.5">
               <button
                 onClick={duplicateSelected}
                 className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-medium text-foreground hover:bg-accent"
               >
-                Duplicate
+                {t.modelingUi.duplicate}
               </button>
               <button
                 onClick={deleteSelected}
                 className="flex-1 rounded-lg bg-red-500/10 px-2 py-2 text-xs font-medium text-red-600 hover:bg-red-500/20"
               >
-                Delete
+                {t.modelingUi.delete}
               </button>
             </div>
           </div>
@@ -507,7 +509,7 @@ export function ModelingWorkplace() {
         {/* Scene objects */}
         <div>
           <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            Scene ({objects.length})
+            {t.modelingUi.scene} ({objects.length})
           </h3>
           <div className="max-h-40 space-y-1 overflow-y-auto">
             {objects.map((obj) => (
@@ -524,14 +526,14 @@ export function ModelingWorkplace() {
               </button>
             ))}
             {objects.length === 0 && (
-              <p className="text-xs text-muted-foreground italic">No objects yet</p>
+              <p className="text-xs text-muted-foreground italic">{t.modelingUi.noObjectsYet}</p>
             )}
           </div>
         </div>
 
-        {/* View options */}
+        {/* {t.modelingUi.view} options */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">View</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.view}</h3>
           <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
             <input
               type="checkbox"
@@ -539,13 +541,13 @@ export function ModelingWorkplace() {
               onChange={(e) => setGridVisible(e.target.checked)}
               className="accent-primary"
             />
-            Show Grid
+            {t.modelingUi.showGrid}
           </label>
         </div>
 
-        {/* Export */}
+        {/* {t.modelingUi.export} */}
         <div className="mt-auto">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Export</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.export}</h3>
           <div className="flex gap-1.5">
             <button
               onClick={exportOBJ}
@@ -565,7 +567,7 @@ export function ModelingWorkplace() {
         </div>
       </div>
 
-      {/* 3D Viewport */}
+      {/* 3D {t.modelingUi.view}port */}
       <div className="relative flex-1">
         <div
           ref={canvasRef}
@@ -573,14 +575,14 @@ export function ModelingWorkplace() {
           onClick={handleCanvasClick}
         />
 
-        {/* Viewport info overlay */}
+        {/* {t.modelingUi.view}port info overlay */}
         <div className="absolute left-4 top-4 flex items-center gap-2">
           <span className="rounded-full bg-card/80 px-3 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
-            Orbit: Drag · Zoom: Scroll · Pan: Right-click
+            {t.modelingUi.orbitHint}
           </span>
           {selectedObj && (
             <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold text-primary">
-              Selected: {selectedObj.name}
+              {t.modelingUi.selected}: {selectedObj.name}
             </span>
           )}
         </div>
