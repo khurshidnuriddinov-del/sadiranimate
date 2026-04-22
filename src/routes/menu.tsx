@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Box, Film, Video, Send } from "lucide-react";
+import { Box, Film, Phone, Send, Video } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 
 export const Route = createFileRoute("/menu")({
@@ -42,6 +42,24 @@ function MenuPage() {
             <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">{t.servicesLabel}</p>
             <h1 className="font-heading text-4xl font-bold text-foreground md:text-5xl">{t.ourMenu}</h1>
             <p className="mx-auto mt-4 max-w-xl text-muted-foreground">{t.menuDesc}</p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="tel:+998914485530"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+              >
+                <Phone size={16} className="text-primary" />
+                {t.callStudio}
+              </a>
+              <a
+                href="https://t.me/AkramovVFX"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/30"
+              >
+                <Send size={16} />
+                {t.telegramChat}
+              </a>
+            </div>
           </motion.div>
 
           <div className="grid gap-8 lg:grid-cols-3">

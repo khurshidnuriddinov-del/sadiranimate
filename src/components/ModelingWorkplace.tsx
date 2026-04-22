@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { useI18n } from "../lib/i18n";
 
 type TransformMode = "translate" | "rotate" | "scale";
 
@@ -12,6 +13,7 @@ interface SceneObject {
 }
 
 export function ModelingWorkplace() {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -19,15 +21,14 @@ export function ModelingWorkplace() {
   const controlsRef = useRef<OrbitControls | null>(null);
   const raycasterRef = useRef(new THREE.Raycaster());
   const mouseRef = useRef(new THREE.Vector2());
+  const outlineRef = useRef<THREE.LineSegments | null>(null);
 
   const [objects, setObjects] = useState<SceneObject[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [transformMode, setTransformMode] = useState<TransformMode>("translate");
   const [materialColor, setMaterialColor] = useState("#c8956c");
   const [gridVisible, setGridVisible] = useState(true);
-  const outlineRef = useRef<THREE.LineSegments | null>(null);
 
-  // Initialize Three.js scene
   useEffect(() => {
     if (!canvasRef.current) return;
 
@@ -35,18 +36,15 @@ export function ModelingWorkplace() {
     const w = container.clientWidth;
     const h = container.clientHeight;
 
-    // Scene
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf5efe6);
     sceneRef.current = scene;
 
-    // Camera
     const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 1000);
     camera.position.set(5, 4, 5);
     camera.lookAt(0, 0, 0);
     cameraRef.current = camera;
 
-    // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -55,7 +53,6 @@ export function ModelingWorkplace() {
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
@@ -63,7 +60,6 @@ export function ModelingWorkplace() {
     controls.maxDistance = 30;
     controlsRef.current = controls;
 
-    // Lights
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
@@ -77,12 +73,10 @@ export function ModelingWorkplace() {
     fillLight.position.set(-3, 4, -3);
     scene.add(fillLight);
 
-    // Grid
     const grid = new THREE.GridHelper(20, 20, 0xddd0c0, 0xe8dece);
     grid.name = "__grid";
     scene.add(grid);
 
-    // Ground plane for shadows
     const groundGeo = new THREE.PlaneGeometry(20, 20);
     const groundMat = new THREE.ShadowMaterial({ opacity: 0.08 });
     const ground = new THREE.Mesh(groundGeo, groundMat);
@@ -91,15 +85,14 @@ export function ModelingWorkplace() {
     ground.name = "__ground";
     scene.add(ground);
 
-    // Animation loop
+    let frameId = 0;
     const animate = () => {
-      requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
     };
     animate();
 
-    // Resize handler
     const handleResize = () => {
       const nw = container.clientWidth;
       const nh = container.clientHeight;
@@ -107,28 +100,30 @@ export function ModelingWorkplace() {
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
     };
+
     window.addEventListener("resize", handleResize);
 
     return () => {
+      cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
+      controls.dispose();
       renderer.dispose();
-      container.removeChild(renderer.domElement);
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
-  // Toggle grid
   useEffect(() => {
     if (!sceneRef.current) return;
     const grid = sceneRef.current.getObjectByName("__grid");
     if (grid) grid.visible = gridVisible;
   }, [gridVisible]);
 
-  // Selection outline
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
 
-    // Remove old outline
     if (outlineRef.current) {
       scene.remove(outlineRef.current);
       outlineRef.current.geometry.dispose();
@@ -141,37 +136,33 @@ export function ModelingWorkplace() {
     if (!obj) return;
 
     const edges = new THREE.EdgesGeometry(obj.mesh.geometry);
-    const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({ color: 0xc8956c, linewidth: 2 })
-    );
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xc8956c }));
     line.position.copy(obj.mesh.position);
     line.rotation.copy(obj.mesh.rotation);
     line.scale.copy(obj.mesh.scale);
-    line.name = "__outline";
     scene.add(line);
     outlineRef.current = line;
   }, [selectedId, objects]);
 
-  // Sync outline with selected object transforms
   useEffect(() => {
     if (!outlineRef.current || !selectedId) return;
     const obj = objects.find((o) => o.id === selectedId);
     if (!obj) return;
-    const interval = setInterval(() => {
-      if (outlineRef.current && obj.mesh) {
-        outlineRef.current.position.copy(obj.mesh.position);
-        outlineRef.current.rotation.copy(obj.mesh.rotation);
-        outlineRef.current.scale.copy(obj.mesh.scale);
-      }
+
+    const interval = window.setInterval(() => {
+      if (!outlineRef.current) return;
+      outlineRef.current.position.copy(obj.mesh.position);
+      outlineRef.current.rotation.copy(obj.mesh.rotation);
+      outlineRef.current.scale.copy(obj.mesh.scale);
     }, 16);
-    return () => clearInterval(interval);
+
+    return () => window.clearInterval(interval);
   }, [selectedId, objects]);
 
-  // Click to select
   const handleCanvasClick = useCallback(
     (e: React.MouseEvent) => {
-      if (!canvasRef.current || !cameraRef.current || !sceneRef.current) return;
+      if (!canvasRef.current || !cameraRef.current) return;
+
       const rect = canvasRef.current.getBoundingClientRect();
       mouseRef.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouseRef.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -188,13 +179,13 @@ export function ModelingWorkplace() {
         setSelectedId(null);
       }
     },
-    [objects]
+    [objects],
   );
 
-  // Add object
   const addObject = useCallback(
     (type: string) => {
       if (!sceneRef.current) return;
+
       let geometry: THREE.BufferGeometry;
       switch (type) {
         case "cylinder":
@@ -236,20 +227,28 @@ export function ModelingWorkplace() {
       sceneRef.current.add(mesh);
 
       const id = `${type}-${Date.now()}`;
+      const labelMap = {
+        cube: t.modelingUi.shapes.cube,
+        cylinder: t.modelingUi.shapes.cylinder,
+        sphere: t.modelingUi.shapes.sphere,
+        plane: t.modelingUi.shapes.plane,
+        cone: t.modelingUi.shapes.cone,
+        torus: t.modelingUi.shapes.torus,
+      } as const;
+
       const newObj: SceneObject = {
         id,
         mesh,
-        name: `${type.charAt(0).toUpperCase() + type.slice(1)} ${objects.length + 1}`,
+        name: `${labelMap[type as keyof typeof labelMap] ?? t.modelingUi.shapes.cube} ${objects.length + 1}`,
         type,
       };
 
       setObjects((prev) => [...prev, newObj]);
       setSelectedId(id);
     },
-    [materialColor, objects.length]
+    [materialColor, objects.length, t],
   );
 
-  // Delete selected
   const deleteSelected = useCallback(() => {
     if (!selectedId || !sceneRef.current) return;
     const obj = objects.find((o) => o.id === selectedId);
@@ -263,15 +262,13 @@ export function ModelingWorkplace() {
     setSelectedId(null);
   }, [selectedId, objects]);
 
-  // Duplicate selected
   const duplicateSelected = useCallback(() => {
     if (!selectedId || !sceneRef.current) return;
     const obj = objects.find((o) => o.id === selectedId);
     if (!obj) return;
 
     const newMesh = obj.mesh.clone();
-    const mat = (obj.mesh.material as THREE.MeshStandardMaterial).clone();
-    newMesh.material = mat;
+    newMesh.material = (obj.mesh.material as THREE.MeshStandardMaterial).clone();
     newMesh.position.x += 1.5;
     sceneRef.current.add(newMesh);
 
@@ -282,11 +279,11 @@ export function ModelingWorkplace() {
       name: `${obj.name} Copy`,
       type: obj.type,
     };
+
     setObjects((prev) => [...prev, newObj]);
     setSelectedId(id);
   }, [selectedId, objects]);
 
-  // Transform selected
   const transformSelected = useCallback(
     (axis: "x" | "y" | "z", delta: number) => {
       if (!selectedId) return;
@@ -301,17 +298,15 @@ export function ModelingWorkplace() {
           obj.mesh.rotation[axis] += delta * 0.5;
           break;
         case "scale":
-          obj.mesh.scale[axis] += delta * 0.3;
-          obj.mesh.scale[axis] = Math.max(0.1, obj.mesh.scale[axis]);
+          obj.mesh.scale[axis] = Math.max(0.1, obj.mesh.scale[axis] + delta * 0.3);
           break;
       }
-      // Force re-render of outline
+
       setObjects((prev) => [...prev]);
     },
-    [selectedId, objects, transformMode]
+    [selectedId, objects, transformMode],
   );
 
-  // Apply color to selected
   const applyColor = useCallback(
     (color: string) => {
       setMaterialColor(color);
@@ -320,10 +315,9 @@ export function ModelingWorkplace() {
       if (!obj) return;
       (obj.mesh.material as THREE.MeshStandardMaterial).color.set(color);
     },
-    [selectedId, objects]
+    [selectedId, objects],
   );
 
-  // Export as OBJ
   const exportOBJ = useCallback(async () => {
     const { OBJExporter } = await import("three/examples/jsm/exporters/OBJExporter.js");
     const exporter = new OBJExporter();
@@ -339,16 +333,17 @@ export function ModelingWorkplace() {
     URL.revokeObjectURL(url);
   }, [objects]);
 
-  // Export as GLTF
   const exportGLTF = useCallback(async () => {
     const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
     const exporter = new GLTFExporter();
     const exportScene = new THREE.Scene();
+
     objects.forEach((o) => {
       const clone = o.mesh.clone();
       clone.material = (o.mesh.material as THREE.Material).clone();
       exportScene.add(clone);
     });
+
     exporter.parse(
       exportScene,
       (result) => {
@@ -362,34 +357,41 @@ export function ModelingWorkplace() {
         URL.revokeObjectURL(url);
       },
       (error) => console.error("GLTF export error:", error),
-      {}
+      {},
     );
   }, [objects]);
 
   const selectedObj = objects.find((o) => o.id === selectedId);
 
   const colorPresets = [
-    "#c8956c", "#a67c52", "#8b6914", "#d4a574",
-    "#e8d5c0", "#ffffff", "#888888", "#333333",
-    "#c0392b", "#2980b9", "#27ae60", "#f39c12",
+    "#c8956c",
+    "#a67c52",
+    "#8b6914",
+    "#d4a574",
+    "#e8d5c0",
+    "#ffffff",
+    "#888888",
+    "#333333",
+    "#c0392b",
+    "#2980b9",
+    "#27ae60",
+    "#f39c12",
   ];
 
   const shapeTools = [
-    { type: "cube", label: "Cube", icon: "▣" },
-    { type: "cylinder", label: "Cylinder", icon: "⬡" },
-    { type: "sphere", label: "Sphere", icon: "◉" },
-    { type: "plane", label: "Plane", icon: "▬" },
-    { type: "cone", label: "Cone", icon: "△" },
-    { type: "torus", label: "Torus", icon: "◎" },
+    { type: "cube", label: t.modelingUi.shapes.cube, icon: "▣" },
+    { type: "cylinder", label: t.modelingUi.shapes.cylinder, icon: "⬡" },
+    { type: "sphere", label: t.modelingUi.shapes.sphere, icon: "◉" },
+    { type: "plane", label: t.modelingUi.shapes.plane, icon: "▬" },
+    { type: "cone", label: t.modelingUi.shapes.cone, icon: "△" },
+    { type: "torus", label: t.modelingUi.shapes.torus, icon: "◎" },
   ];
 
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col lg:flex-row">
-      {/* Left Toolbar */}
       <div className="flex w-full flex-shrink-0 flex-col gap-4 overflow-y-auto border-b border-border bg-card p-4 lg:w-64 lg:border-b-0 lg:border-r">
-        {/* Shape creation */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Create Object</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.createObject}</h3>
           <div className="grid grid-cols-3 gap-1.5">
             {shapeTools.map((s) => (
               <button
@@ -404,9 +406,8 @@ export function ModelingWorkplace() {
           </div>
         </div>
 
-        {/* Transform mode */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Transform</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.transform}</h3>
           <div className="flex gap-1">
             {(["translate", "rotate", "scale"] as const).map((mode) => (
               <button
@@ -415,10 +416,10 @@ export function ModelingWorkplace() {
                 className={`flex-1 rounded-lg px-2 py-2 text-xs font-semibold capitalize transition-colors ${
                   transformMode === mode
                     ? "bg-primary text-primary-foreground"
-                    : "bg-background border border-border text-foreground hover:bg-accent"
+                    : "border border-border bg-background text-foreground hover:bg-accent"
                 }`}
               >
-                {mode === "translate" ? "Move" : mode === "rotate" ? "Rotate" : "Scale"}
+                {mode === "translate" ? t.modelingUi.move : mode === "rotate" ? t.modelingUi.rotate : t.modelingUi.scale}
               </button>
             ))}
           </div>
@@ -427,27 +428,29 @@ export function ModelingWorkplace() {
             <div className="mt-3 space-y-1.5">
               {(["x", "y", "z"] as const).map((axis) => (
                 <div key={axis} className="flex items-center gap-1">
-                  <span className={`w-5 text-center text-xs font-bold ${
-                    axis === "x" ? "text-red-500" : axis === "y" ? "text-green-500" : "text-blue-500"
-                  }`}>
+                  <span
+                    className={`w-5 text-center text-xs font-bold ${
+                      axis === "x" ? "text-red-500" : axis === "y" ? "text-green-500" : "text-blue-500"
+                    }`}
+                  >
                     {axis.toUpperCase()}
                   </span>
                   <button
                     onClick={() => transformSelected(axis, -0.3)}
-                    className="rounded bg-background border border-border px-2 py-1 text-xs hover:bg-accent"
+                    className="rounded border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
                   >
                     −
                   </button>
-                  <span className="flex-1 text-center text-[11px] text-muted-foreground font-mono">
+                  <span className="flex-1 text-center font-mono text-[11px] text-muted-foreground">
                     {transformMode === "translate"
                       ? selectedObj.mesh.position[axis].toFixed(2)
                       : transformMode === "rotate"
-                      ? ((selectedObj.mesh.rotation[axis] * 180) / Math.PI).toFixed(1) + "°"
-                      : selectedObj.mesh.scale[axis].toFixed(2)}
+                        ? `${((selectedObj.mesh.rotation[axis] * 180) / Math.PI).toFixed(1)}°`
+                        : selectedObj.mesh.scale[axis].toFixed(2)}
                   </span>
                   <button
                     onClick={() => transformSelected(axis, 0.3)}
-                    className="rounded bg-background border border-border px-2 py-1 text-xs hover:bg-accent"
+                    className="rounded border border-border bg-background px-2 py-1 text-xs hover:bg-accent"
                   >
                     +
                   </button>
@@ -457,9 +460,8 @@ export function ModelingWorkplace() {
           )}
         </div>
 
-        {/* Material color */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Material Color</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.materialColor}</h3>
           <div className="grid grid-cols-6 gap-1.5">
             {colorPresets.map((c) => (
               <button
@@ -479,35 +481,33 @@ export function ModelingWorkplace() {
               onChange={(e) => applyColor(e.target.value)}
               className="h-8 w-8 cursor-pointer rounded border-0"
             />
-            <span className="text-xs text-muted-foreground font-mono">{materialColor}</span>
+            <span className="font-mono text-xs text-muted-foreground">{materialColor}</span>
           </div>
         </div>
 
-        {/* Actions */}
         {selectedObj && (
           <div>
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Actions</h3>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.actions}</h3>
             <div className="flex gap-1.5">
               <button
                 onClick={duplicateSelected}
                 className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-xs font-medium text-foreground hover:bg-accent"
               >
-                Duplicate
+                {t.modelingUi.duplicate}
               </button>
               <button
                 onClick={deleteSelected}
-                className="flex-1 rounded-lg bg-red-500/10 px-2 py-2 text-xs font-medium text-red-600 hover:bg-red-500/20"
+                className="flex-1 rounded-lg border border-destructive/20 bg-destructive/10 px-2 py-2 text-xs font-medium text-destructive hover:bg-destructive/20"
               >
-                Delete
+                {t.modelingUi.delete}
               </button>
             </div>
           </div>
         )}
 
-        {/* Scene objects */}
         <div>
           <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            Scene ({objects.length})
+            {t.modelingUi.scene} ({objects.length})
           </h3>
           <div className="max-h-40 space-y-1 overflow-y-auto">
             {objects.map((obj) => (
@@ -515,23 +515,18 @@ export function ModelingWorkplace() {
                 key={obj.id}
                 onClick={() => setSelectedId(obj.id)}
                 className={`w-full rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
-                  selectedId === obj.id
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground hover:bg-accent"
+                  selectedId === obj.id ? "bg-primary/10 text-primary" : "text-foreground hover:bg-accent"
                 }`}
               >
                 {obj.name}
               </button>
             ))}
-            {objects.length === 0 && (
-              <p className="text-xs text-muted-foreground italic">No objects yet</p>
-            )}
+            {objects.length === 0 && <p className="text-xs italic text-muted-foreground">{t.modelingUi.noObjectsYet}</p>}
           </div>
         </div>
 
-        {/* View options */}
         <div>
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">View</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.view}</h3>
           <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
             <input
               type="checkbox"
@@ -539,13 +534,12 @@ export function ModelingWorkplace() {
               onChange={(e) => setGridVisible(e.target.checked)}
               className="accent-primary"
             />
-            Show Grid
+            {t.modelingUi.showGrid}
           </label>
         </div>
 
-        {/* Export */}
         <div className="mt-auto">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Export</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.modelingUi.export}</h3>
           <div className="flex gap-1.5">
             <button
               onClick={exportOBJ}
@@ -565,22 +559,16 @@ export function ModelingWorkplace() {
         </div>
       </div>
 
-      {/* 3D Viewport */}
       <div className="relative flex-1">
-        <div
-          ref={canvasRef}
-          className="h-full w-full cursor-crosshair"
-          onClick={handleCanvasClick}
-        />
+        <div ref={canvasRef} className="h-full w-full cursor-crosshair" onClick={handleCanvasClick} />
 
-        {/* Viewport info overlay */}
         <div className="absolute left-4 top-4 flex items-center gap-2">
           <span className="rounded-full bg-card/80 px-3 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
-            Orbit: Drag · Zoom: Scroll · Pan: Right-click
+            {t.modelingUi.orbitHint}
           </span>
           {selectedObj && (
             <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-semibold text-primary">
-              Selected: {selectedObj.name}
+              {t.modelingUi.selected}: {selectedObj.name}
             </span>
           )}
         </div>

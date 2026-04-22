@@ -10,11 +10,11 @@ export function FeaturedModels() {
   const { t } = useI18n();
 
   const models = [
-    { name: "Nordic Dining Set", category: t.chairs, image: modelDiningSet },
-    { name: "Oslo Round Table", category: t.tables, image: modelRoundTable },
-    { name: "Floating Shelves", category: t.shelves, image: modelShelves },
-    { name: "Executive Desk", category: t.desks, image: modelDesk },
-    { name: "Luxury Sofa", category: t.sofas, image: modelSofa },
+    { ...t.portfolioItems[0], category: t.chairs, image: modelDiningSet },
+    { ...t.portfolioItems[1], category: t.tables, image: modelRoundTable },
+    { ...t.portfolioItems[2], category: t.shelves, image: modelShelves },
+    { ...t.portfolioItems[4], category: t.desks, image: modelDesk },
+    { ...t.portfolioItems[3], category: t.sofas, image: modelSofa },
   ];
 
   return (

@@ -24,15 +24,15 @@ export const Route = createFileRoute("/models")({
   component: ModelsPage,
 });
 
-const modelData = [
-  { name: "Nordic Dining Set", catKey: "chairs" as const, desc: "Scandinavian wooden dining chairs and table — clean lines, natural wood finish.", image: modelDiningSet },
-  { name: "Oslo Round Table", catKey: "tables" as const, desc: "Modern round table with leather chairs — warm pedestal base design.", image: modelRoundTable },
-  { name: "Floating Shelves", catKey: "shelves" as const, desc: "Minimalist wall-mounted shelves with warm wood tones.", image: modelShelves },
-  { name: "Luxury Sofa", catKey: "sofas" as const, desc: "Premium cream sofa with plush cushions and elegant silhouette.", image: modelSofa },
-  { name: "Executive Desk", catKey: "desks" as const, desc: "Professional walnut desk with clean modern styling.", image: modelDesk },
-  { name: "Modern Bedroom", catKey: "bedroom" as const, desc: "Walnut bed frame with warm textiles and cozy atmosphere.", image: modelBedroom },
-  { name: "Gaming Chair Pro", catKey: "chairs" as const, desc: "Ergonomic dark leather gaming chair with full adjustability.", image: modelGamingChair },
-  { name: "Wireframe Chair", catKey: "chairs" as const, desc: "3D wireframe model showcase — our modeling process in action.", image: heroChair },
+const modelAssets = [
+  { catKey: "chairs" as const, image: modelDiningSet },
+  { catKey: "tables" as const, image: modelRoundTable },
+  { catKey: "shelves" as const, image: modelShelves },
+  { catKey: "sofas" as const, image: modelSofa },
+  { catKey: "desks" as const, image: modelDesk },
+  { catKey: "bedroom" as const, image: modelBedroom },
+  { catKey: "chairs" as const, image: modelGamingChair },
+  { catKey: "chairs" as const, image: heroChair },
 ];
 
 const catKeys = ["all", "chairs", "tables", "shelves", "sofas", "desks", "bedroom"] as const;
@@ -46,6 +46,7 @@ function ModelsPage() {
     sofas: t.sofas, desks: t.desks, bedroom: t.bedroom,
   };
 
+  const modelData = modelAssets.map((item, index) => ({ ...item, ...t.portfolioItems[index] }));
   const filtered = active === "all" ? modelData : modelData.filter((m) => m.catKey === active);
 
   return (
